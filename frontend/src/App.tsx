@@ -1,16 +1,22 @@
-import WeatherCard from "./components/WeatherCard";
+import CityGrid from "./components/CityGrid";
+import WeatherAssistant from "./components/WeatherAssistant";
+import { useCities } from "./hooks/useCities";
 
-function App() {
+export default function App() {
+  const { status, cities, error, refresh } = useCities();
+
   return (
     <div className="min-h-screen bg-gray-100 w-full py-8 px-4">
-      <div className="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-2 gap-y-4">
-        <WeatherCard city="Prague,CZ" />
-        <WeatherCard city="Barcelona,ES" />
-        <WeatherCard city="Banff,CA" />
-        <WeatherCard city="Dubai,AE" />
-      </div>
+      <main className="mx-auto max-w-7xl">
+        <h1 className="sr-only">Weather dashboard</h1>
+        <CityGrid
+          status={status}
+          cities={cities}
+          error={error}
+          onRetry={() => refresh()}
+        />
+      </main>
+      <WeatherAssistant onReply={() => refresh(true)} />
     </div>
   );
 }
-
-export default App;
