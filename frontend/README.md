@@ -25,5 +25,6 @@ pnpm dev       # http://localhost:5173, backend expected on :8000
 
 - `src/api/` typed client (`api`, `ApiError` with `status` and `detail`) and response types
 - `src/hooks/useCities.ts` loads `GET /api/cities` (loading, error, retry, refresh)
+- `src/hooks/useTone.ts` friendly or flirty assistant, remembered in the browser
 - `src/hooks/useChat.ts` chat state, `conversation_id` reuse, retry without duplicating the message
 - `src/components/` `CityGrid`, `WeatherCard`, `MetricTile`, `UnavailableCard`, `WeatherAssistant`

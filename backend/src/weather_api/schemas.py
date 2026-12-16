@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, StringConstraints
 
 Units = Literal["metric", "imperial"]
+Tone = Literal["friendly", "flirty"]
 
 
 class Weather(BaseModel):
@@ -45,6 +46,7 @@ class CityOut(BaseModel):
 class ChatIn(BaseModel):
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
     conversation_id: UUID | None = None
+    tone: Tone = "friendly"
 
 
 class ChatOut(BaseModel):

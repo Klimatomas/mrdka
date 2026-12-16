@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type Tone } from "../api";
 import { errorMessage } from "../lib/errors";
 
 export interface ChatMessage {
@@ -9,10 +9,11 @@ export interface ChatMessage {
 }
 
 interface Options {
+  tone: Tone;
   onReply?: () => void;
 }
 
-export function useChat({ onReply }: Options = {}) {
+export function useChat({ tone, onReply }: Options) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export function useChat({ onReply }: Options = {}) {
       setPending(true);
       setError(null);
       try {
-        const res = await api.sendChat(text, conversationId.current);
+        const res = await api.sendChat(text, conversationId.current, tone);
         conversationId.current = res.conversation_id;
         failedText.current = null;
         setMessages((m) => [
@@ -43,7 +44,7 @@ export function useChat({ onReply }: Options = {}) {
         setPending(false);
       }
     },
-    [onReply],
+    [tone, onReply],
   );
 
   const send = useCallback(

@@ -1,4 +1,5 @@
 export type Units = "metric" | "imperial";
+export type Tone = "friendly" | "flirty";
 
 export interface Weather {
   id: number;

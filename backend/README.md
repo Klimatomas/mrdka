@@ -51,7 +51,7 @@ Errors use FastAPI's `{"detail": ...}` shape with a real status code.
 | `GET /api/cities?search=`                      | Saved cities with search counts and weather (`null` if it failed)  |
 | `POST /api/cities`                             | Save a city, body `{"name": "Brno,CZ"}` (201, 409 on duplicate)    |
 | `DELETE /api/cities/{id}`                      | Remove a city; needs the `X-Admin-Token` header (204)              |
-| `POST /api/chat`                               | `{"message", "conversation_id"?}`; the reply carries the id to reuse |
+| `POST /api/chat`                               | `{"message", "conversation_id"?, "tone"?}`; the reply carries the id to reuse, `tone` is `friendly` (default) or `flirty` |
 | `GET /health`                                  | Liveness only                                                      |
 
 Chat conversations are stored in SQLite and the last 20 messages are sent to the model. The assistant can delete

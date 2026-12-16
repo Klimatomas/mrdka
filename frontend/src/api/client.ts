@@ -1,4 +1,4 @@
-import type { ChatResponse, City, Weather, Units } from "./types";
+import type { ChatResponse, City, Tone, Units, Weather } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -45,10 +45,15 @@ export const api = {
       { signal },
     ),
 
-  sendChat: (message: string, conversationId: string | null, signal?: AbortSignal) =>
+  sendChat: (
+    message: string,
+    conversationId: string | null,
+    tone: Tone,
+    signal?: AbortSignal,
+  ) =>
     request<ChatResponse>("/api/chat", {
       method: "POST",
-      body: JSON.stringify({ message, conversation_id: conversationId }),
+      body: JSON.stringify({ message, conversation_id: conversationId, tone }),
       signal,
     }),
 };
