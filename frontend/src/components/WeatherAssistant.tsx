@@ -1,81 +1,134 @@
 import { MessageCircleIcon, SendIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useChat } from "../hooks/useChat";
 
-type Message = {
-  role: string;
-  text: string;
-};
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
-const WeatherAssistant = () => {
+export default function WeatherAssistant({ onReply }: { onReply?: () => void }) {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const { messages, pending, error, send, retry } = useChat({ onReply });
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
 
-  const send = async () => {
-    setMessages([...messages, { role: "user", text: input }]);
-    setInput("");
-    const res = await fetch("http://localhost:8000/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: input }),
-    });
-    const data = await res.json();
-    setMessages([
-      ...messages,
-      { role: "user", text: input },
-      { role: "assistant", text: data.reply },
-    ]);
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+    else if (wasOpen.current) launcherRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, pending, error]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (send(input)) setInput("");
   };
 
   if (!open) {
     return (
-      <div
-        className="fixed bottom-6 right-6 bg-blue-600 text-white rounded-full p-4 shadow-lg cursor-pointer"
+      <button
+        ref={launcherRef}
+        type="button"
+        aria-label="Open weather assistant"
         onClick={() => setOpen(true)}
+        className={`fixed bottom-6 right-6 bg-blue-600 text-white rounded-full p-4 shadow-lg cursor-pointer ${focusRing}`}
       >
-        <MessageCircleIcon className="w-6 h-6" />
-      </div>
+        <MessageCircleIcon aria-hidden="true" className="w-6 h-6" />
+      </button>
     );
   }
 
   return (
-    <div className="fixed bottom-6 right-6 w-96 bg-white rounded-xl shadow-lg overflow-hidden">
-      <div
-        className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-3 text-white font-bold cursor-pointer"
-        onClick={() => setOpen(false)}
-      >
-        Weather assistant
+    <section
+      aria-labelledby="assistant-title"
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg overflow-hidden"
+    >
+      <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-3 text-white flex items-center justify-between">
+        <h2 id="assistant-title" className="font-bold">
+          Weather assistant
+        </h2>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className={`rounded px-2 text-sm hover:bg-white/20 ${focusRing}`}
+        >
+          Close
+        </button>
       </div>
-      <div className="h-80 overflow-y-auto p-4 space-y-2">
+
+      <div
+        ref={logRef}
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation"
+        className="h-80 overflow-y-auto p-4 space-y-2"
+      >
         {messages.map((m) => (
           <div
+            key={m.id}
             className={
               m.role === "user"
                 ? "bg-blue-50 p-2 rounded-lg ml-8"
                 : "bg-gray-50 p-2 rounded-lg mr-8"
             }
           >
+            <span className="sr-only">{m.role === "user" ? "You: " : "Assistant: "}</span>
             {m.text}
           </div>
         ))}
+        {pending && (
+          <div className="bg-gray-50 p-2 rounded-lg mr-8 text-gray-500" role="status">
+            <span className="sr-only">Assistant is typing</span>
+            <span aria-hidden="true" className="animate-pulse">
+              ● ● ●
+            </span>
+          </div>
+        )}
+        {error && (
+          <div role="alert" className="bg-red-50 text-red-800 p-2 rounded-lg text-sm">
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={retry}
+              disabled={pending}
+              className={`mt-1 underline font-medium ${focusRing}`}
+            >
+              Retry
+            </button>
+          </div>
+        )}
       </div>
-      <div className="flex gap-2 p-3 border-t border-gray-200">
+
+      <form onSubmit={submit} className="flex gap-2 p-3 border-t border-gray-200">
+        <label htmlFor="assistant-input" className="sr-only">
+          Your message
+        </label>
         <input
-          className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm"
+          id="assistant-input"
+          ref={inputRef}
+          className={`flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm ${focusRing}`}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
+          maxLength={2000}
+          autoComplete="off"
           placeholder="Ask about the weather..."
         />
-        <div
-          className="bg-blue-600 text-white rounded-lg p-2 cursor-pointer"
-          onClick={send}
+        <button
+          type="submit"
+          aria-label="Send message"
+          disabled={pending || !input.trim()}
+          className={`bg-blue-600 text-white rounded-lg p-2 disabled:opacity-50 ${focusRing}`}
         >
-          <SendIcon className="w-5 h-5" />
-        </div>
-      </div>
-    </div>
+          <SendIcon aria-hidden="true" className="w-5 h-5" />
+        </button>
+      </form>
+    </section>
   );
-};
-
-export default WeatherAssistant;
+}
