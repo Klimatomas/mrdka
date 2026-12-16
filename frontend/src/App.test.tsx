@@ -73,15 +73,17 @@ describe("assistant", () => {
 
     await userEvent.type(box, "Hi{Enter}");
     expect(await screen.findByText("reply 1")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Flirty", pressed: false }));
     await userEvent.type(box, "  again {Enter}");
     expect(await screen.findByText("reply 2")).toBeInTheDocument();
 
     expect(chatBodies).toEqual([
-      { message: "Hi", conversation_id: null },
-      { message: "again", conversation_id: "abc" },
+      { message: "Hi", conversation_id: null, tone: "friendly" },
+      { message: "again", conversation_id: "abc", tone: "flirty" },
     ]);
     const cityCalls = fetchMock.mock.calls.filter(([u]) => String(u).startsWith("/api/cities"));
     expect(cityCalls.length).toBe(3);
+    expect(localStorage.getItem("assistant-tone")).toBe("flirty");
   });
 
   it("ignores blank input", async () => {

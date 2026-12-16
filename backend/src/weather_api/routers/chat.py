@@ -32,5 +32,6 @@ def chat(
         body.message,
         str(body.conversation_id) if body.conversation_id else None,
         is_admin(settings, x_admin_token),
+        body.tone,
     )
     return {"reply": text, "conversation_id": conversation_id}

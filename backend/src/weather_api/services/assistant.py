@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 from weather_api.config import Settings, get_settings
 from weather_api.db import now
 from weather_api.prompts import build_system_prompt
+from weather_api.schemas import Tone
 from weather_api.services import cities as city_service
 from weather_api.services.weather import CityNotFound, UpstreamError, WeatherService
 
@@ -123,6 +124,7 @@ def reply(
     message: str,
     conversation_id: str | None,
     is_admin: bool,
+    tone: Tone = "friendly",
 ) -> tuple[str, str]:
     if conversation_id is None:
         conversation_id, history = str(uuid.uuid4()), []
@@ -134,7 +136,7 @@ def reply(
     allowed = {"get_weather", "list_cities"} | ({"delete_city"} if is_admin else set())
     tools = [TOOLS[n] for n in TOOLS if n in allowed]
     saved = [{"id": c["id"], "name": c["name"]} for c in city_service.list_cities(conn)]
-    instructions = build_system_prompt(saved)
+    instructions = build_system_prompt(saved, tone)
     items: list = [*history, {"role": "user", "content": message}]
 
     try:

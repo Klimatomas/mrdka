@@ -1,6 +1,7 @@
-import { MessageCircleIcon, SendIcon } from "lucide-react";
+import { FlameIcon, MessageCircleIcon, SendIcon } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useChat } from "../hooks/useChat";
+import { useTone } from "../hooks/useTone";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
@@ -8,7 +9,9 @@ const focusRing =
 export default function WeatherAssistant({ onReply }: { onReply?: () => void }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const { messages, pending, error, send, retry } = useChat({ onReply });
+  const { tone, toggleTone } = useTone();
+  const flirty = tone === "flirty";
+  const { messages, pending, error, send, retry } = useChat({ tone, onReply });
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -50,10 +53,21 @@ export default function WeatherAssistant({ onReply }: { onReply?: () => void }) 
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg overflow-hidden"
     >
-      <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-3 text-white flex items-center justify-between">
-        <h2 id="assistant-title" className="font-bold">
+      <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-3 text-white flex items-center gap-2">
+        <h2 id="assistant-title" className="font-bold mr-auto">
           Weather assistant
         </h2>
+        <button
+          type="button"
+          aria-pressed={flirty}
+          onClick={toggleTone}
+          className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm ${
+            flirty ? "bg-white text-rose-700 font-semibold" : "hover:bg-white/20"
+          } ${focusRing}`}
+        >
+          <FlameIcon aria-hidden="true" className="w-4 h-4" />
+          Flirty
+        </button>
         <button
           type="button"
           onClick={() => setOpen(false)}

@@ -2,6 +2,8 @@ import json
 
 from conftest import tool_names
 
+from weather_api.prompts import TONES
+
 ADMIN = {"X-Admin-Token": "secret"}
 
 
@@ -91,3 +93,13 @@ def test_delete_tool_offered_and_executable_only_for_admin(client, openai_fake):
     openai_fake.scripts = [("", [("delete_city", '{"id": 1}')]), ("ok", [])]
     chat(client, "delete 1", headers=ADMIN)
     assert len(client.get("/api/cities").json()) == 3
+
+
+def test_tone_selects_the_prompt_per_message(client, openai_fake):
+    body = {"message": "hi"}
+    cid = client.post("/api/chat", json=body).json()["conversation_id"]
+    client.post("/api/chat", json={**body, "conversation_id": cid, "tone": "flirty"})
+    friendly, flirty = (c["instructions"] for c in openai_fake.calls)
+    assert TONES["friendly"] in friendly and TONES["flirty"] not in friendly
+    assert TONES["flirty"] in flirty and "Prague,CZ" in flirty
+    assert client.post("/api/chat", json={**body, "tone": "rude"}).status_code == 422
